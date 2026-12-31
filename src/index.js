@@ -734,33 +734,36 @@ function tokenEq(a, b) {
   return diff === 0;
 }
 
-function presentedToken(request, url) {
+function presentedTokens(request, url) {
   const auth = request.headers.get('Authorization') || '';
-  if (auth.startsWith('Bearer ')) return auth.slice(7);
-  if (auth.startsWith('Basic ')) {
+  if (auth.startsWith('Bearer ')) return [auth.slice(7)];
+  const decode = (value) => {
     try {
-      const decoded = atob(auth.slice(6));
-      return decoded.includes(':') ? decoded.split(':').pop() : decoded;
-    } catch { return ''; }
-  }
+      const decoded = atob(value.replace(/-/g, '+').replace(/_/g, '/'));
+      // Apps send username:password; accept the token in either field
+      // (users often paste it as the username).
+      return decoded.includes(':') ? decoded.split(':') : [decoded];
+    } catch { return []; }
+  };
+  if (auth.startsWith('Basic ')) return decode(auth.slice(6));
   const q = url.searchParams.get('auth');
-  if (q) {
-    try {
-      const decoded = atob(q.replace(/-/g, '+').replace(/_/g, '/'));
-      return decoded.includes(':') ? decoded.split(':').pop() : decoded;
-    } catch { return ''; }
-  }
-  return '';
+  if (q) return decode(q);
+  return [];
+}
+
+function presentedToken(request, url) {
+  return presentedTokens(request, url)[0] || '';
 }
 
 async function authorized(env, settings, request, url) {
   const envToken = env.ACCESS_TOKEN || '';
   const hash = settings.accessTokenHash || '';
   if (!envToken && !hash) return true; // open mode
-  const token = presentedToken(request, url);
-  if (!token) return false;
-  if (envToken && tokenEq(token, envToken)) return true;
-  if (hash && tokenEq(await sha256Hex(token), hash)) return true;
+  for (const token of presentedTokens(request, url)) {
+    if (!token) continue;
+    if (envToken && tokenEq(token, envToken)) return true;
+    if (hash && tokenEq(await sha256Hex(token), hash)) return true;
+  }
   return false;
 }
 
@@ -768,13 +771,14 @@ async function authorized(env, settings, request, url) {
    Lets the owner's AI send alerts without the full access token;
    it cannot subscribe or publish anywhere else. */
 async function authorizedAgent(env, settings, request, url, topic) {
-  const token = presentedToken(request, url);
-  if (!token) return false;
-  if (env.AGENT_TOKEN && env.AGENT_TOPIC && topic === env.AGENT_TOPIC &&
-      tokenEq(token, env.AGENT_TOKEN)) return true;
-  if (settings.agentTokenHash && settings.agentTopic &&
-      topic === settings.agentTopic &&
-      tokenEq(await sha256Hex(token), settings.agentTokenHash)) return true;
+  for (const token of presentedTokens(request, url)) {
+    if (!token) continue;
+    if (env.AGENT_TOKEN && env.AGENT_TOPIC && topic === env.AGENT_TOPIC &&
+        tokenEq(token, env.AGENT_TOKEN)) return true;
+    if (settings.agentTokenHash && settings.agentTopic &&
+        topic === settings.agentTopic &&
+        tokenEq(await sha256Hex(token), settings.agentTokenHash)) return true;
+  }
   return false;
 }
 
