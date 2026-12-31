@@ -71,6 +71,15 @@ Android: enable instant delivery in the app and exempt it from battery
 optimization. iOS: instant via upstream wake-up; if the phone cannot
 reach your server it shows a generic "New message" and fetches on open.
 
+## Troubleshooting
+
+- App says "WebSocket not supported": usually authentication. Check the
+  app user is bound to this server (Settings → Manage users) and the
+  password is the access token. If the user shows "not used by any
+  topic", delete it and re-add the user, then re-add the subscription.
+- After generating a new token in `/admin`, update it everywhere:
+  the app user password and any publisher (mail client, scripts).
+
 ## Tests
 
 ```sh
@@ -114,6 +123,10 @@ npx wrangler deploy
 使用：装 ntfy App（[App Store](https://apps.apple.com/us/app/ntfy/id1625396347) / [Google Play](https://play.google.com/store/apps/details?id=io.heckel.ntfy) / [F-Droid](https://f-droid.org/packages/io.heckel.ntfy/)），订阅时服务器填你的域名，主题用一长串随机字符；
 设了主密钥的话，在 App 设置 → 管理用户里加用户，用户名随便填、
 密码填主密钥。安卓开即时投递并关电池优化。
+
+故障排查：App 报「WebSocket 不受支持」多半是鉴权问题。检查 App
+用户绑定的服务器和密码（主密钥）；用户显示「未在任何主题使用」时
+删掉重建用户，再重新添加订阅。后台换新密钥后，App 和发布端都要同步换。
 
 作者：SoleDream（cncnjian@hotmail.com，https://dev.cloudtab.app/）。
 许可证：AGPL-3.0-or-later，改版对外提供服务需向用户提供源码。
