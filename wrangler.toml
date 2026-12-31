@@ -1,0 +1,35 @@
+# NTFY-CF — ntfy-compatible push relay on Cloudflare Workers.
+# Deploy: wrangler deploy
+# Then open https://<your-worker>/admin and set the admin password.
+# Tokens and limits are managed in the admin page; the secrets below
+# are optional and keep working alongside admin-set values:
+#   wrangler secret put ACCESS_TOKEN    # publish/subscribe token
+#   wrangler secret put AGENT_TOKEN     # scoped publish-only token
+#   wrangler secret put AGENT_TOPIC     # the one topic it may publish to
+#   wrangler secret put ADMIN_TOKEN     # admin API bearer token
+name = "ntfy-cf"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+# Dashboard-set variables must survive deploys.
+keep_vars = true
+
+# Custom domain (optional): uncomment and set your hostname.
+# routes = [
+#   { pattern = "ntfy.example.com", custom_domain = true },
+# ]
+
+[vars]
+SITE_NAME = "NTFY-CF"
+UPSTREAM_BASE_URL = "https://ntfy.sh"
+MESSAGE_TTL_HOURS = "24"
+MAX_MESSAGES = "100"
+MIN_TOPIC_LENGTH = "12"
+
+[[durable_objects.bindings]]
+name = "TOPICS"
+class_name = "TopicRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["TopicRoom"]

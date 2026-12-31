@@ -1,0 +1,22 @@
+{
+  "name": "ntfy-cf",
+  "private": false,
+  "scripts": {
+    "test": "node --test test/helpers.test.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0",
+  "description": "ntfy-compatible push relay on Cloudflare Workers with admin page and iOS wake-up",
+  "license": "AGPL-3.0-or-later",
+  "author": "SoleDream <cncnjian@hotmail.com>",
+  "homepage": "https://dev.cloudtab.app/",
+  "keywords": [
+    "ntfy",
+    "push-notifications",
+    "cloudflare-workers",
+    "durable-objects",
+    "unifiedpush",
+    "ios",
+    "android"
+  ]
+}
