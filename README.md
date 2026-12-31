@@ -36,8 +36,8 @@ accounts, the full ntfy web app.
 ## Deploy
 
 ```sh
-git clone <your-fork-or-this-repo>
-cd ntfy-cf
+git clone https://github.com/shijianzhang666666/NTFY-CF.git
+cd NTFY-CF
 npx wrangler deploy
 ```
 
@@ -102,8 +102,8 @@ Durable Objects 上，不用自己养服务器，全球边缘就近接入，免�
 部署：
 
 ```sh
-git clone <本仓库地址>
-cd ntfy-cf
+git clone https://github.com/shijianzhang666666/NTFY-CF.git
+cd NTFY-CF
 npx wrangler deploy
 ```
 
