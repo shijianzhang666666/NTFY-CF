@@ -1,5 +1,9 @@
 # NTFY-CF
 
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/shijianzhang666666/NTFY-CF)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-orange.svg)](https://workers.cloudflare.com/)
+
 An ntfy-compatible push relay that runs entirely on Cloudflare Workers +
 Durable Objects. No server to maintain, global anycast edge, free-tier
 friendly, with an admin page for tokens and anti-abuse limits, and iOS
